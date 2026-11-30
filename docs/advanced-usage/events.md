@@ -78,7 +78,7 @@ class ForwardAppleWalletLogs
 }
 ```
 
-The payload is a plain `array<string>` of log lines. If Apple posts a malformed payload or one without a `logs` key, the endpoint still responds with `200` and `logEntries` is an empty array. There's no Google equivalent; Google Wallet doesn't post back error logs.
+Apple sends a `logs` array of strings, which is passed to `logEntries` unchanged. If the request body is invalid JSON, or `logs` is missing or not an array, the endpoint responds with `200` and dispatches the event with an empty array. Array contents are not validated. There's no Google equivalent; Google Wallet doesn't post back error logs.
 
 ## PassPersonalized
 
