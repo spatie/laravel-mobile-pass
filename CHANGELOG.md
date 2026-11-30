@@ -2,6 +2,20 @@
 
 All notable changes to `laravel-mobile-pass` will be documented in this file.
 
+## 1.12.1 - 2026-11-30
+
+### Fixed
+
+- Return HTTP 200 with an empty body from the Apple Wallet log endpoint when JSON is invalid or the logs value is missing or not an array, instead of failing with a TypeError and HTTP 500.
+- Continue dispatching AppleMobilePassLogsReceived for every request. Valid log arrays are passed through unchanged; missing or non-array logs produce an empty array.
+- Simplify regression coverage and exercise the public endpoint with middleware enabled.
+
+No dependency requirements or application APIs changed. Array contents are not validated.
+
+Thanks @alex-chevski for the fix and regression tests in #82.
+
+**Full Changelog**: https://github.com/spatie/laravel-mobile-pass/compare/1.12.0...1.12.1
+
 ## 1.12.0 - 2026-11-23
 
 ### Added
@@ -95,6 +109,7 @@ Pass personalization adds a new table. Existing installs should publish and run 
 ```bash
 php artisan vendor:publish --tag="mobile-pass-migrations"
 php artisan migrate
+
 
 
 
@@ -201,6 +216,7 @@ EventTicketPassBuilder::make()
 
 
 
+
 ```
 A remote variant, `setRemoteBackgroundImage()`, is available as well. The image (along with its @2x and @3x densities) is bundled into the generated `.pkpass`.
 
@@ -222,6 +238,7 @@ EventTicketPassClass::make('beatles-shea-1965')
     ->addTextModule('Doors', 'Doors open at 18:30')
     ->addImageModule('https://example.com/seating-chart.png', 'seating')
     ->save();
+
 
 
 
