@@ -2,6 +2,25 @@
 
 All notable changes to `laravel-mobile-pass` will be documented in this file.
 
+## 1.13.0 - 2026-12-16
+
+### Added
+
+- Set a hero image on Google Wallet loyalty and offer classes with `setHeroImageUrl()`.
+- Set a per-pass hero image on every Google Wallet builder. Loyalty cards, offers, event tickets and boarding passes fall back to the class image when no per-pass image is set.
+- Preserve hero images when fetching and saving loyalty and offer classes.
+
+### Tests and documentation
+
+- Cover hero images across all five Google builders and verify updates to existing loyalty and offer classes.
+- Clarify that generic passes use object-level hero images, without a class-level fallback.
+
+Existing passes require no migration or configuration changes. Passes without an explicitly set hero image keep their existing payloads. Dependency requirements are unchanged.
+
+Thanks @jimbojsb for #81.
+
+**Full Changelog**: https://github.com/spatie/laravel-mobile-pass/compare/1.12.1...1.13.0
+
 ## 1.12.1 - 2026-11-30
 
 ### Fixed
@@ -182,7 +201,7 @@ php artisan migrate
 
 ### What's Changed
 
-* Bump actions/checkout from 4 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-mobile-pass/pull/51
+* Bump actions/checkout from 4 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-mobile-pass/pull/51
 * Add iBeacon relevance support for Apple Wallet passes by @manfield in https://github.com/spatie/laravel-mobile-pass/pull/52
 
 ### New Contributors
