@@ -25,11 +25,13 @@ Saving without a class throws a `RuntimeException`.
 
 ## Hero images
 
-Every Google builder can override the Class's hero image for a single pass. Google falls back to the Class's hero image when the Object doesn't set one:
+Every Google builder can set a hero image for a single pass:
 
 ```php
 $builder->setHeroImageUrl('https://cdn.example.com/members/7842.jpg');
 ```
+
+For event tickets, boarding passes, loyalty cards and offers, Google falls back to the Class's hero image when the Object doesn't set one. Generic passes have no Class-level hero image.
 
 The URL has to be publicly reachable over HTTPS, like every other [Google image](google-wallet/hosting-images).
 
