@@ -81,12 +81,12 @@ it('all() returns a collection hydrated from resources', function () {
 
 it('sends the hero image and hydrates it back through find()', function () {
     Http::fake([
-        '*/offerClass/3388.spring' => Http::response([
+        '*/offerClass/3388.spring' => Http::sequence()->push([
             'id' => '3388.spring',
             'title' => 'Spring Sale',
-            'heroImage' => ['sourceUri' => ['uri' => 'https://cdn.example.com/hero.png']],
-        ], 200),
-        '*/offerClass' => Http::response([], 200),
+            'heroImage' => ['sourceUri' => ['uri' => 'https://cdn.example.com/existing-hero.png']],
+        ])->push([]),
+        '*/offerClass' => Http::sequence()->push([])->push([], 409),
     ]);
 
     OfferPassClass::make('spring')
@@ -100,8 +100,7 @@ it('sends the hero image and hydrates it back through find()', function () {
 
     OfferPassClass::find('spring')->save();
 
-    Http::assertSentCount(3);
-    Http::assertSent(fn ($request) => $request->method() === 'POST'
-        && $request['heroImage'] === ['sourceUri' => ['uri' => 'https://cdn.example.com/hero.png']]
+    Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+        && $request['heroImage'] === ['sourceUri' => ['uri' => 'https://cdn.example.com/existing-hero.png']]
     );
 });

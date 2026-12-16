@@ -1,7 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Http;
+use Spatie\LaravelMobilePass\Builders\Google\BoardingPassBuilder;
 use Spatie\LaravelMobilePass\Builders\Google\EventTicketPassBuilder;
+use Spatie\LaravelMobilePass\Builders\Google\GenericPassBuilder;
+use Spatie\LaravelMobilePass\Builders\Google\LoyaltyPassBuilder;
+use Spatie\LaravelMobilePass\Builders\Google\OfferPassBuilder;
 use Spatie\LaravelMobilePass\Enums\BarcodeType;
 use Spatie\LaravelMobilePass\Enums\Platform;
 use Spatie\LaravelMobilePass\Tests\TestSupport\Google\GoogleFixtures;
@@ -49,14 +53,23 @@ it('throws when setClass() is not called', function () {
     EventTicketPassBuilder::make()->setAttendeeName('John')->save();
 })->throws(RuntimeException::class);
 
-it('compiles a per-object hero image from the base builder', function () {
-    Http::fake(['*/eventTicketObject' => Http::response([], 200)]);
+it('compiles a per-object hero image from the base builder', function (string $builder, string $resource) {
+    Http::fake(["*/{$resource}" => Http::response([], 200)]);
 
-    EventTicketPassBuilder::make()
+    $pass = $builder::make()
         ->setClass('ts-2026')
         ->setObjectSuffix('ticket-1')
         ->setHeroImageUrl('https://cdn.example.com/hero.jpg')
         ->save();
 
+    expect($pass->content['googleObjectPayload']['heroImage'])
+        ->toBe(['sourceUri' => ['uri' => 'https://cdn.example.com/hero.jpg']]);
+
     Http::assertSent(fn ($request) => $request['heroImage']['sourceUri']['uri'] === 'https://cdn.example.com/hero.jpg');
-});
+})->with([
+    'event ticket' => [EventTicketPassBuilder::class, 'eventTicketObject'],
+    'boarding pass' => [BoardingPassBuilder::class, 'flightObject'],
+    'generic pass' => [GenericPassBuilder::class, 'genericObject'],
+    'loyalty card' => [LoyaltyPassBuilder::class, 'loyaltyObject'],
+    'offer' => [OfferPassBuilder::class, 'offerObject'],
+]);

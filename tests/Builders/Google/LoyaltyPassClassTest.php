@@ -82,12 +82,13 @@ it('all() returns a collection hydrated from resources', function () {
 
 it('sends the hero image and hydrates it back through find()', function () {
     Http::fake([
-        '*/loyaltyClass/3388.rewards' => Http::response([
+        '*/loyaltyClass/3388.rewards' => Http::sequence()->push([
             'id' => '3388.rewards',
             'programName' => 'Spatie Rewards',
-            'heroImage' => ['sourceUri' => ['uri' => 'https://cdn.example.com/hero.png']],
-        ], 200),
-        '*/loyaltyClass' => Http::response([], 200),
+            'heroImage' => ['sourceUri' => ['uri' => 'https://cdn.example.com/existing-hero.png']],
+            'hexBackgroundColor' => '#123456',
+        ])->push([]),
+        '*/loyaltyClass' => Http::sequence()->push([])->push([], 409),
     ]);
 
     LoyaltyPassClass::make('rewards')
@@ -101,9 +102,9 @@ it('sends the hero image and hydrates it back through find()', function () {
 
     LoyaltyPassClass::find('rewards')->save();
 
-    Http::assertSentCount(3);
-    Http::assertSent(fn ($request) => $request->method() === 'POST'
-        && $request['heroImage'] === ['sourceUri' => ['uri' => 'https://cdn.example.com/hero.png']]
+    Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+        && $request['heroImage'] === ['sourceUri' => ['uri' => 'https://cdn.example.com/existing-hero.png']]
+        && $request['hexBackgroundColor'] === '#123456'
     );
 });
 
