@@ -68,7 +68,7 @@ See Apple's [Pass Design and Creation](https://developer.apple.com/library/archi
 
 ## Google
 
-Google doesn't ship image bytes. You give the Class a URL, and Google fetches it when it renders the pass. The URL has to be publicly reachable over HTTPS. The methods live on the Class, not on the per-attendee Builder:
+Google doesn't ship image bytes. You provide a URL, and Google fetches it when it renders the pass. The URL has to be publicly reachable over HTTPS. Set shared artwork on the Class:
 
 ```php
 use Spatie\LaravelMobilePass\Builders\Google\EventTicketPassClass;
@@ -80,7 +80,9 @@ EventTicketPassClass::make('beatles-shea-1965')
     ->save();
 ```
 
-Different Class types expose different image setters. Event tickets and boarding passes take a logo and a hero image. Loyalty programs take a program logo via `setProgramLogoUrl()`. Offers take a logo.
+Different Class types expose different image setters. Event tickets, boarding passes and offers take a logo and a hero image. Loyalty programs take a program logo via `setProgramLogoUrl()` and a hero image via `setHeroImageUrl()`.
+
+Every Google builder also has a `setHeroImageUrl()` for a single pass. For event tickets, boarding passes, loyalty cards and offers, it overrides the Class's hero image. Generic passes have no Class-level hero image, so set it on the builder.
 
 Google caches images it has fetched. When you change a URL's contents in place, you may need to use a new URL (or append a cache-busting query string) to see the new image.
 
