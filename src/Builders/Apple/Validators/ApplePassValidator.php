@@ -24,6 +24,8 @@ abstract class ApplePassValidator
             'associatedStoreIdentifiers' => ['nullable', 'array'],
             'groupingIdentifier' => ['nullable', 'string'],
             'userInfo' => ['nullable', 'array'],
+            'voided' => ['nullable', 'boolean'],
+            'expirationDate' => ['nullable', 'string'],
             'barcode' => [],
             'barcodes' => [],
             'relevantDate' => [],
