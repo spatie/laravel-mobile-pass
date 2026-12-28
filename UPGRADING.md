@@ -1,5 +1,17 @@
 # Upgrading
 
+## Expired Apple passes are now void in Wallet
+
+`expire()` stored `voided` and `expirationDate`, but both keys were dropped when the pass was generated or saved,
+so Wallet never greyed the pass out. They are now part of the generated pass. No code changes are required.
+
+- Passes you expired before upgrading are not pushed again on their own. Call `touch()` on them to send the update.
+  If the pass was saved through a builder or `updateField()` after it expired, the keys are gone: call `expire()` again.
+- If you make an expired pass valid again by clearing `expired_at`, also remove `voided` and `expirationDate` from
+  its `content`. Otherwise the pass is sent as void.
+
+---
+
 ## Opt-in per-pass Apple web service tokens
 
 **Upgrading does not change token generation or authentication by default.** Passes still carry

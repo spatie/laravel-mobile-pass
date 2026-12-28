@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Http;
+use Spatie\LaravelMobilePass\Builders\Apple\EventTicketPassBuilder;
 use Spatie\LaravelMobilePass\Enums\Platform;
 use Spatie\LaravelMobilePass\Models\MobilePass;
+use Spatie\LaravelMobilePass\Support\Apple\PkPassReader;
 use Spatie\LaravelMobilePass\Tests\TestSupport\Google\GoogleFixtures;
 
 it('Apple expire sets voided and expirationDate, triggering APNs push', function () {
@@ -17,6 +19,24 @@ it('Apple expire sets voided and expirationDate, triggering APNs push', function
     expect($pass->fresh()->content['voided'])->toBeTrue();
     expect($pass->fresh()->content['expirationDate'])->not()->toBeNull();
     Http::assertSent(fn ($request) => $request->method() === 'POST');
+});
+
+it('keeps voided and expirationDate in the generated Apple pass, also after a later update', function () {
+    Http::fake();
+
+    $pass = EventTicketPassBuilder::make()
+        ->setDescription('Example pass')
+        ->setIconImage(getTestSupportPath('images/spatie-thumbnail.png'))
+        ->addField('seat', '1A')
+        ->save();
+
+    $pass->expire();
+    $pass->fresh()->updateField('seat', '2B');
+
+    $reader = PkPassReader::fromString($pass->fresh()->generate());
+
+    expect($reader->passProperty('voided'))->toBeTrue();
+    expect($reader->passProperty('expirationDate'))->toBe('2025-01-01T00:00:00+00:00');
 });
 
 it('Google expire patches state=EXPIRED', function () {
